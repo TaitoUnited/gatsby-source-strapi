@@ -24,6 +24,10 @@ var _fetch = require('./fetch');
 
 var _fetch2 = _interopRequireDefault(_fetch);
 
+var _strapi = require('./strapi5');
+
+var _strapi2 = _interopRequireDefault(_strapi);
+
 var _nodes = require('./nodes');
 
 var _lodash = require('lodash');
@@ -48,6 +52,14 @@ exports.sourceNodes = function () {
         getNodes = _ref2.getNodes;
     var _ref3$apiURL = _ref3.apiURL,
         apiURL = _ref3$apiURL === undefined ? 'http://localhost:1337' : _ref3$apiURL,
+        _ref3$strapiVersion = _ref3.strapiVersion,
+        strapiVersion = _ref3$strapiVersion === undefined ? 3 : _ref3$strapiVersion,
+        _ref3$accessToken = _ref3.accessToken,
+        accessToken = _ref3$accessToken === undefined ? '' : _ref3$accessToken,
+        _ref3$createId = _ref3.createId,
+        createId = _ref3$createId === undefined ? function (documentId) {
+      return documentId;
+    } : _ref3$createId,
         _ref3$contentTypes = _ref3.contentTypes,
         contentTypes = _ref3$contentTypes === undefined ? [] : _ref3$contentTypes,
         _ref3$singleTypes = _ref3.singleTypes,
@@ -56,20 +68,35 @@ exports.sourceNodes = function () {
         loginData = _ref3$loginData === undefined ? {} : _ref3$loginData,
         _ref3$queryLimit = _ref3.queryLimit,
         queryLimit = _ref3$queryLimit === undefined ? 100 : _ref3$queryLimit;
-    var createNode, deleteNode, touchNode, jwtToken, fetchActivity, contentTypePromises, singleTypePromises, entities, newNodes, existingNodes, diff;
+    var createNode, deleteNode, touchNode, isStrapi5, fetchData, jwtToken, fetchActivity, contentTypePromises, singleTypePromises, entities, newNodes, existingNodes, diff;
     return _regenerator2.default.wrap(function _callee$(_context) {
       while (1) {
         switch (_context.prev = _context.next) {
           case 0:
             createNode = actions.createNode, deleteNode = actions.deleteNode, touchNode = actions.touchNode;
+            isStrapi5 = strapiVersion >= 5;
+            fetchData = isStrapi5 ? _strapi2.default : _fetch2.default;
 
             // Authentication function
 
-            _context.next = 3;
+            if (!isStrapi5) {
+              _context.next = 7;
+              break;
+            }
+
+            _context.t0 = null;
+            _context.next = 10;
+            break;
+
+          case 7:
+            _context.next = 9;
             return (0, _authentication2.default)({ loginData: loginData, reporter: reporter, apiURL: apiURL });
 
-          case 3:
-            jwtToken = _context.sent;
+          case 9:
+            _context.t0 = _context.sent;
+
+          case 10:
+            jwtToken = _context.t0;
 
 
             // Start activity, Strapi data fetching
@@ -79,10 +106,12 @@ exports.sourceNodes = function () {
 
             // Generate a list of promises based on the `contentTypes` option.
             contentTypePromises = contentTypes.map(function (contentType) {
-              return (0, _fetch2.default)({
+              return fetchData({
                 apiURL: apiURL,
                 contentType: contentType,
                 jwtToken: jwtToken,
+                accessToken: accessToken,
+                createId: createId,
                 queryLimit: queryLimit,
                 reporter: reporter
               });
@@ -91,10 +120,12 @@ exports.sourceNodes = function () {
             // Generate a list of promises based on the `singleTypes` option.
 
             singleTypePromises = singleTypes.map(function (singleType) {
-              return (0, _fetch2.default)({
+              return fetchData({
                 apiURL: apiURL,
                 singleType: singleType,
                 jwtToken: jwtToken,
+                accessToken: accessToken,
+                createId: createId,
                 queryLimit: queryLimit,
                 reporter: reporter
               });
@@ -102,12 +133,12 @@ exports.sourceNodes = function () {
 
             // Execute the promises
 
-            _context.next = 10;
+            _context.next = 17;
             return _promise2.default.all([].concat((0, _toConsumableArray3.default)(contentTypePromises), (0, _toConsumableArray3.default)(singleTypePromises)));
 
-          case 10:
+          case 17:
             entities = _context.sent;
-            _context.next = 13;
+            _context.next = 20;
             return _normalize2.default.downloadMediaFiles({
               entities: entities,
               apiURL: apiURL,
@@ -118,7 +149,7 @@ exports.sourceNodes = function () {
               jwtToken: jwtToken
             });
 
-          case 13:
+          case 20:
             entities = _context.sent;
 
 
@@ -169,7 +200,7 @@ exports.sourceNodes = function () {
 
             fetchActivity.end();
 
-          case 21:
+          case 28:
           case 'end':
             return _context.stop();
         }

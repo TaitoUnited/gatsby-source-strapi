@@ -1,5 +1,6 @@
 import axios from 'axios'
-import fetchData from './fetch'
+import fetchStrapi3 from './fetch'
+import fetchStrapi5 from './strapi5'
 import { Node } from './nodes'
 import { capitalize, isObject } from 'lodash'
 import normalize from './normalize'
@@ -9,6 +10,9 @@ exports.sourceNodes = async (
   { store, actions, cache, reporter, getNode, getNodes },
   {
     apiURL = 'http://localhost:1337',
+    strapiVersion = 3,
+    accessToken = '',
+    createId = documentId => documentId,
     contentTypes = [],
     singleTypes = [],
     loginData = {},
@@ -17,8 +21,13 @@ exports.sourceNodes = async (
 ) => {
   const { createNode, deleteNode, touchNode } = actions
 
+  const isStrapi5 = strapiVersion >= 5
+  const fetchData = isStrapi5 ? fetchStrapi5 : fetchStrapi3
+
   // Authentication function
-  let jwtToken = await authentication({ loginData, reporter, apiURL })
+  let jwtToken = isStrapi5
+    ? null
+    : await authentication({ loginData, reporter, apiURL })
 
   // Start activity, Strapi data fetching
   const fetchActivity = reporter.activityTimer(`Fetched Strapi Data`)
@@ -30,6 +39,8 @@ exports.sourceNodes = async (
       apiURL,
       contentType,
       jwtToken,
+      accessToken,
+      createId,
       queryLimit,
       reporter,
     })
@@ -41,6 +52,8 @@ exports.sourceNodes = async (
       apiURL,
       singleType,
       jwtToken,
+      accessToken,
+      createId,
       queryLimit,
       reporter,
     })
