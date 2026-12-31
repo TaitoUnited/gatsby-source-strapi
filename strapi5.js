@@ -127,7 +127,9 @@ module.exports = function () {
                         _context.next = 12;
                         return get([
                         // Without an order, publishing an entry again moves it to the end
-                        'sort[0]=createdAt:asc', 'sort[1]=documentId:asc', 'pagination[page]=' + page, 'pagination[pageSize]=' + Math.min(queryLimit, MAX_PAGE_SIZE)]);
+                        'sort[0]=createdAt:asc', 'sort[1]=documentId:asc', 'pagination[page]=' + page, 'pagination[pageSize]=' + Math.min(queryLimit, MAX_PAGE_SIZE),
+                        // Without it, Strapi can be set to leave out the number of pages
+                        'pagination[withCount]=true']);
 
                       case 12:
                         _ref6 = _context.sent;

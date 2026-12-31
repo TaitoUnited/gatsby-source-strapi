@@ -7,6 +7,7 @@ const extractFields = async (
   createNode,
   touchNode,
   auth,
+  lostFiles,
   item
 ) => {
   for (const key of Object.keys(item)) {
@@ -15,7 +16,16 @@ const extractFields = async (
       // add recursion to fetch nested strapi references
       await Promise.all(
         field.map(async f =>
-          extractFields(apiURL, store, cache, createNode, touchNode, auth, f)
+          extractFields(
+            apiURL,
+            store,
+            cache,
+            createNode,
+            touchNode,
+            auth,
+            lostFiles,
+            f
+          )
         )
       )
     } else {
@@ -64,9 +74,20 @@ const extractFields = async (
         }
         if (fileNodeID) {
           item[`${key}___NODE`] = fileNodeID
+        } else {
+          lostFiles.add(field.url)
         }
       } else if (field !== null && typeof field === 'object') {
-        await extractFields(apiURL, store, cache, createNode, touchNode, auth, field)
+        await extractFields(
+          apiURL,
+          store,
+          cache,
+          createNode,
+          touchNode,
+          auth,
+          lostFiles,
+          field
+        )
       }
     }
   }
@@ -81,8 +102,11 @@ exports.downloadMediaFiles = async ({
   createNode,
   touchNode,
   jwtToken: auth,
-}) =>
-  Promise.all(
+  reporter,
+}) => {
+  const lostFiles = new Set()
+
+  const result = await Promise.all(
     entities.map(async entity => {
       for (let item of entity) {
         // loop item over fields
@@ -93,9 +117,16 @@ exports.downloadMediaFiles = async ({
           createNode,
           touchNode,
           auth,
+          lostFiles,
           item
         )
       }
       return entity
     })
   )
+
+  lostFiles.forEach(url =>
+    reporter.warn(`Left out a file that did not download: ${url}`)
+  )
+  return result
+}

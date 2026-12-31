@@ -146,7 +146,8 @@ exports.sourceNodes = function () {
               cache: cache,
               createNode: createNode,
               touchNode: touchNode,
-              jwtToken: jwtToken
+              jwtToken: jwtToken,
+              reporter: reporter
             });
 
           case 20:

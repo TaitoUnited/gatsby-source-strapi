@@ -56,7 +56,7 @@ Good to know:
 - Entries come in the order they were created, at most 100 per request, whatever the `queryLimit`.
 - Only published entries are fetched.
 - An object in a JSON field that has a numeric `id` is taken for a component.
-- Dynamic zones have not been tested.
+- A dynamic zone may hold components with plain fields and files. A relation or a component inside one stops the build, since Strapi 5 takes no request that names a field there.
 
 ## How to query
 

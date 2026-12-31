@@ -74,6 +74,7 @@ exports.sourceNodes = async (
     createNode,
     touchNode,
     jwtToken,
+    reporter,
   })
 
   // new created nodes

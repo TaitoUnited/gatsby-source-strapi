@@ -67,6 +67,8 @@ module.exports = async ({
         `sort[1]=documentId:asc`,
         `pagination[page]=${page}`,
         `pagination[pageSize]=${Math.min(queryLimit, MAX_PAGE_SIZE)}`,
+        // Without it, Strapi can be set to leave out the number of pages
+        `pagination[withCount]=true`,
       ])
       entries.push(...data)
       pageCount = meta.pagination.pageCount
