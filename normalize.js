@@ -1,5 +1,9 @@
 'use strict';
 
+var _set = require('babel-runtime/core-js/set');
+
+var _set2 = _interopRequireDefault(_set);
+
 var _typeof2 = require('babel-runtime/helpers/typeof');
 
 var _typeof3 = _interopRequireDefault(_typeof2);
@@ -30,7 +34,7 @@ var _require = require('gatsby-source-filesystem'),
     createRemoteFileNode = _require.createRemoteFileNode;
 
 var extractFields = function () {
-  var _ref = (0, _asyncToGenerator3.default)( /*#__PURE__*/_regenerator2.default.mark(function _callee2(apiURL, store, cache, createNode, touchNode, auth, item) {
+  var _ref = (0, _asyncToGenerator3.default)( /*#__PURE__*/_regenerator2.default.mark(function _callee2(apiURL, store, cache, createNode, touchNode, auth, lostFiles, item) {
     var _iteratorNormalCompletion, _didIteratorError, _iteratorError, _iterator, _step, key, field, fileNodeID, mediaDataCacheKey, cacheMediaData, source_url, fileNode;
 
     return _regenerator2.default.wrap(function _callee2$(_context2) {
@@ -64,7 +68,7 @@ var extractFields = function () {
                   while (1) {
                     switch (_context.prev = _context.next) {
                       case 0:
-                        return _context.abrupt('return', extractFields(apiURL, store, cache, createNode, touchNode, auth, f));
+                        return _context.abrupt('return', extractFields(apiURL, store, cache, createNode, touchNode, auth, lostFiles, f));
 
                       case 1:
                       case 'end':
@@ -74,7 +78,7 @@ var extractFields = function () {
                 }, _callee, undefined);
               }));
 
-              return function (_x8) {
+              return function (_x9) {
                 return _ref2.apply(this, arguments);
               };
             }()));
@@ -154,6 +158,8 @@ var extractFields = function () {
           case 34:
             if (fileNodeID) {
               item[key + '___NODE'] = fileNodeID;
+            } else {
+              lostFiles.add(field.url);
             }
             _context2.next = 40;
             break;
@@ -165,7 +171,7 @@ var extractFields = function () {
             }
 
             _context2.next = 40;
-            return extractFields(apiURL, store, cache, createNode, touchNode, auth, field);
+            return extractFields(apiURL, store, cache, createNode, touchNode, auth, lostFiles, field);
 
           case 40:
             _iteratorNormalCompletion = true;
@@ -214,7 +220,7 @@ var extractFields = function () {
     }, _callee2, undefined, [[3, 45, 49, 57], [21, 32], [50,, 52, 56]]);
   }));
 
-  return function extractFields(_x, _x2, _x3, _x4, _x5, _x6, _x7) {
+  return function extractFields(_x, _x2, _x3, _x4, _x5, _x6, _x7, _x8) {
     return _ref.apply(this, arguments);
   };
 }();
@@ -228,12 +234,16 @@ exports.downloadMediaFiles = function () {
         cache = _ref4.cache,
         createNode = _ref4.createNode,
         touchNode = _ref4.touchNode,
-        auth = _ref4.jwtToken;
+        auth = _ref4.jwtToken,
+        reporter = _ref4.reporter;
+    var lostFiles, result;
     return _regenerator2.default.wrap(function _callee4$(_context4) {
       while (1) {
         switch (_context4.prev = _context4.next) {
           case 0:
-            return _context4.abrupt('return', _promise2.default.all(entities.map(function () {
+            lostFiles = new _set2.default();
+            _context4.next = 3;
+            return _promise2.default.all(entities.map(function () {
               var _ref5 = (0, _asyncToGenerator3.default)( /*#__PURE__*/_regenerator2.default.mark(function _callee3(entity) {
                 var _iteratorNormalCompletion2, _didIteratorError2, _iteratorError2, _iterator2, _step2, item;
 
@@ -255,7 +265,7 @@ exports.downloadMediaFiles = function () {
 
                         item = _step2.value;
                         _context3.next = 9;
-                        return extractFields(apiURL, store, cache, createNode, touchNode, auth, item);
+                        return extractFields(apiURL, store, cache, createNode, touchNode, auth, lostFiles, item);
 
                       case 9:
                         _iteratorNormalCompletion2 = true;
@@ -307,12 +317,21 @@ exports.downloadMediaFiles = function () {
                 }, _callee3, undefined, [[3, 14, 18, 26], [19,, 21, 25]]);
               }));
 
-              return function (_x10) {
+              return function (_x11) {
                 return _ref5.apply(this, arguments);
               };
-            }())));
+            }()));
 
-          case 1:
+          case 3:
+            result = _context4.sent;
+
+
+            lostFiles.forEach(function (url) {
+              return reporter.warn('Left out a file that did not download: ' + url);
+            });
+            return _context4.abrupt('return', result);
+
+          case 6:
           case 'end':
             return _context4.stop();
         }
@@ -320,7 +339,7 @@ exports.downloadMediaFiles = function () {
     }, _callee4, undefined);
   }));
 
-  return function (_x9) {
+  return function (_x10) {
     return _ref3.apply(this, arguments);
   };
 }();
